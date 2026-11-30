@@ -1,0 +1,334 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'remerafrank@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // --- Entity Validation Blueprints ---
+    function isValidAnnouncement(data) {
+      return data.keys().hasAll([
+        'title', 'summary', 'priority', 'category', 'active', 'authorUid', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'title', 'titleKin', 'summary', 'summaryKin', 'priority', 'category', 'active', 'authorUid', 'createdAt', 'updatedAt'
+      ])
+      && data.title is string && data.title.size() >= 3 && data.title.size() <= 140
+      && (!('titleKin' in data) || (data.titleKin is string && data.titleKin.size() <= 140))
+      && data.summary is string && data.summary.size() >= 5 && data.summary.size() <= 1200
+      && (!('summaryKin' in data) || (data.summaryKin is string && data.summaryKin.size() <= 1200))
+      && data.priority in ['urgent', 'notice', 'news']
+      && data.category in ['Academics', 'Community', 'Admissions', 'Administration']
+      && data.active is bool
+      && data.authorUid is string && data.authorUid.size() >= 1 && data.authorUid.size() <= 128
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidCampusEvent(data) {
+      return data.keys().hasAll([
+        'title', 'category', 'eventDate', 'timeLabel', 'location', 'description', 'featured', 'authorUid', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'title', 'titleKin', 'category', 'eventDate', 'timeLabel', 'location', 'accessibilityNotes', 'description', 'featured', 'authorUid', 'createdAt', 'updatedAt'
+      ])
+      && data.title is string && data.title.size() >= 3 && data.title.size() <= 140
+      && (!('titleKin' in data) || (data.titleKin is string && data.titleKin.size() <= 140))
+      && data.category in ['academic', 'arts', 'athletics', 'community']
+      && data.eventDate is string && data.eventDate.size() == 10 && data.eventDate.matches('^\\d{4}-\\d{2}-\\d{2}$')
+      && data.timeLabel is string && data.timeLabel.size() >= 1 && data.timeLabel.size() <= 40
+      && data.location is string && data.location.size() >= 1 && data.location.size() <= 120
+      && (!('accessibilityNotes' in data) || (data.accessibilityNotes is string && data.accessibilityNotes.size() <= 240))
+      && data.description is string && data.description.size() >= 10 && data.description.size() <= 1200
+      && data.featured is bool
+      && data.authorUid is string && data.authorUid.size() >= 1 && data.authorUid.size() <= 128
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidProgram(data) {
+      return data.keys().hasAll([
+        'code', 'name', 'division', 'levels', 'summary', 'facultyLead', 'ratioLabel', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'code', 'name', 'nameKin', 'division', 'levels', 'summary', 'summaryKin', 'outcomes', 'facultyLead', 'ratioLabel', 'imageUrl', 'updatedAt'
+      ])
+      && data.code is string && data.code.size() >= 2 && data.code.size() <= 24
+      && data.name is string && data.name.size() >= 3 && data.name.size() <= 120
+      && (!('nameKin' in data) || (data.nameKin is string && data.nameKin.size() <= 120))
+      && data.division in ['TVET Trades', 'Short Courses']
+      && data.levels is string && data.levels.size() >= 2 && data.levels.size() <= 80
+      && data.summary is string && data.summary.size() >= 10 && data.summary.size() <= 1200
+      && (!('summaryKin' in data) || (data.summaryKin is string && data.summaryKin.size() <= 1200))
+      && (!('outcomes' in data) || (data.outcomes is string && data.outcomes.size() <= 500))
+      && data.facultyLead is string && data.facultyLead.size() >= 2 && data.facultyLead.size() <= 100
+      && data.ratioLabel is string && data.ratioLabel.size() >= 2 && data.ratioLabel.size() <= 40
+      && (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 240))
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidAdmission(data) {
+      return data.keys().hasAll([
+        'studentName', 'dateOfBirth', 'email', 'phone', 'gender', 'trade', 'level',
+        'fatherName', 'motherName', 'district', 'sector', 'cell', 'village',
+        'statement', 'status', 'staffNote', 'applicantUid', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'studentName', 'dateOfBirth', 'email', 'phone', 'gender', 'trade', 'level',
+        'fatherName', 'motherName', 'district', 'sector', 'cell', 'village',
+        'statement', 'status', 'staffNote', 'applicantUid', 'createdAt', 'updatedAt'
+      ])
+      && data.studentName is string && data.studentName.size() >= 2 && data.studentName.size() <= 120
+      && data.dateOfBirth is string && data.dateOfBirth.size() == 10 && data.dateOfBirth.matches('^\\d{4}-\\d{2}-\\d{2}$')
+      && data.email is string && data.email.size() >= 5 && data.email.size() <= 160 && data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+      && data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 32
+      && data.gender in ['Male', 'Female', 'Other']
+      && data.trade in ['NIT', 'TOR', 'ACC', 'FBO', 'Short Course FBO']
+      && data.level in ['Level 3', 'Level 4', 'Level 5', 'S4', 'S5', 'S6', 'Short Course']
+      && data.fatherName is string && data.fatherName.size() >= 2 && data.fatherName.size() <= 120
+      && data.motherName is string && data.motherName.size() >= 2 && data.motherName.size() <= 120
+      && data.district is string && data.district.size() >= 2 && data.district.size() <= 80
+      && data.sector is string && data.sector.size() >= 2 && data.sector.size() <= 80
+      && data.cell is string && data.cell.size() >= 2 && data.cell.size() <= 80
+      && data.village is string && data.village.size() >= 2 && data.village.size() <= 80
+      && data.statement is string && data.statement.size() <= 1500
+      && data.status in ['submitted', 'under_review', 'interview_scheduled', 'accepted', 'waitlisted']
+      && data.staffNote is string && data.staffNote.size() <= 800
+      && data.applicantUid is string && data.applicantUid.size() <= 128
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidInquiry(data) {
+      return data.keys().hasAll([
+        'senderName', 'email', 'phone', 'topic', 'message', 'status', 'staffReplyNote', 'senderUid', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'senderName', 'email', 'phone', 'topic', 'message', 'status', 'staffReplyNote', 'senderUid', 'createdAt', 'updatedAt'
+      ])
+      && data.senderName is string && data.senderName.size() >= 2 && data.senderName.size() <= 120
+      && data.email is string && data.email.size() >= 5 && data.email.size() <= 160 && data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+      && data.phone is string && data.phone.size() <= 32
+      && data.topic in ['admissions', 'general', 'financial_aid', 'campus_tour']
+      && data.message is string && data.message.size() >= 10 && data.message.size() <= 2000
+      && data.status in ['new', 'in_progress', 'resolved']
+      && data.staffReplyNote is string && data.staffReplyNote.size() <= 1000
+      && data.senderUid is string && data.senderUid.size() <= 128
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminRole(data) {
+      return data.keys().hasAll(['email', 'displayName', 'role', 'addedAt'])
+      && data.keys().hasOnly(['email', 'displayName', 'role', 'addedAt'])
+      && data.email is string && data.email.size() >= 5 && data.email.size() <= 160
+      && data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 120
+      && data.role in ['admin', 'staff']
+      && data.addedAt is timestamp;
+    }
+
+    function isValidLeadershipMember(data) {
+      return data.keys().hasAll(['name', 'roleEn', 'email', 'displayOrder', 'updatedAt'])
+      && data.keys().hasOnly([
+        'name', 'roleEn', 'roleKin', 'email', 'imageUrl', 'bioEn', 'bioKin', 'displayOrder', 'updatedAt'
+      ])
+      && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+      && data.roleEn is string && data.roleEn.size() >= 2 && data.roleEn.size() <= 120
+      && (!('roleKin' in data) || (data.roleKin is string && data.roleKin.size() <= 120))
+      && data.email is string && data.email.size() >= 5 && data.email.size() <= 160 && data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+      && (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 240))
+      && (!('bioEn' in data) || (data.bioEn is string && data.bioEn.size() <= 600))
+      && (!('bioKin' in data) || (data.bioKin is string && data.bioKin.size() <= 600))
+      && data.displayOrder is int && data.displayOrder >= 0 && data.displayOrder <= 1000
+      && data.updatedAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    // 1. Public Announcements & Alerts
+    match /announcements/{announcementId} {
+      allow get: if isValidId(announcementId);
+      allow list: if resource.data.active == true || (isVerifiedUser() && resource.data.authorUid == request.auth.uid) || isBootstrappedAdmin();
+      allow create: if isAdmin()
+        && isValidId(announcementId)
+        && isValidAnnouncement(incoming())
+        && incoming().authorUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(announcementId)
+        && isValidAnnouncement(incoming())
+        && incoming().authorUid == existing().authorUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'titleKin', 'summary', 'summaryKin', 'priority', 'category', 'active', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(announcementId);
+    }
+
+    // 2. Public Campus Events
+    match /events/{eventId} {
+      allow get: if isValidId(eventId);
+      allow list: if resource.data.title is string;
+      allow create: if isAdmin()
+        && isValidId(eventId)
+        && isValidCampusEvent(incoming())
+        && incoming().authorUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(eventId)
+        && isValidCampusEvent(incoming())
+        && incoming().authorUid == existing().authorUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'titleKin', 'category', 'eventDate', 'timeLabel', 'location', 'accessibilityNotes', 'description', 'featured', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(eventId);
+    }
+
+    // 3. Public Academic Programs / TVET Trades
+    match /programs/{programId} {
+      allow get: if isValidId(programId);
+      allow list: if resource.data.code is string;
+      allow create: if isAdmin()
+        && isValidId(programId)
+        && isValidProgram(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(programId)
+        && isValidProgram(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'code', 'name', 'nameKin', 'division', 'levels', 'summary', 'summaryKin', 'outcomes', 'facultyLead', 'ratioLabel', 'imageUrl', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(programId);
+    }
+
+    // 4. Online Admissions Applications (PII Protected)
+    match /admissions/{applicationId} {
+      allow get: if isValidId(applicationId) && (
+        isAdmin() || (isVerifiedUser() && existing().applicantUid == request.auth.uid)
+      );
+      allow list: if isBootstrappedAdmin() || (
+        isVerifiedUser() && resource.data.applicantUid == request.auth.uid
+      );
+      allow create: if isValidId(applicationId)
+        && isValidAdmission(incoming())
+        && incoming().status == 'submitted'
+        && incoming().staffNote == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          (request.auth == null && incoming().applicantUid == '') ||
+          (isVerifiedUser() && incoming().applicantUid == request.auth.uid)
+        );
+      allow update: if isAdmin()
+        && isValidId(applicationId)
+        && isValidAdmission(incoming())
+        && incoming().applicantUid == existing().applicantUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'staffNote', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(applicationId);
+    }
+
+    // 5. Contact & Admissions Inquiries (PII Protected)
+    match /inquiries/{inquiryId} {
+      allow get: if isValidId(inquiryId) && (
+        isAdmin() || (isVerifiedUser() && existing().senderUid == request.auth.uid)
+      );
+      allow list: if isBootstrappedAdmin() || (
+        isVerifiedUser() && resource.data.senderUid == request.auth.uid
+      );
+      allow create: if isValidId(inquiryId)
+        && isValidInquiry(incoming())
+        && incoming().status == 'new'
+        && incoming().staffReplyNote == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          (request.auth == null && incoming().senderUid == '') ||
+          (isVerifiedUser() && incoming().senderUid == request.auth.uid)
+        );
+      allow update: if isAdmin()
+        && isValidId(inquiryId)
+        && isValidInquiry(incoming())
+        && incoming().senderUid == existing().senderUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'staffReplyNote', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(inquiryId);
+    }
+
+    // 6. Staff / Admin Role Registry
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && (
+        isAdmin() || (isVerifiedUser() && request.auth.uid == userId)
+      );
+      allow list: if isBootstrappedAdmin();
+      allow create, update: if isBootstrappedAdmin()
+        && isValidId(userId)
+        && isValidAdminRole(incoming())
+        && incoming().addedAt == request.time;
+      allow delete: if isBootstrappedAdmin() && isValidId(userId);
+    }
+
+    // 7. School Leadership & Administration Directory
+    match /leadership/{leaderId} {
+      allow get: if isValidId(leaderId);
+      allow list: if resource.data.name is string;
+      allow create: if isAdmin()
+        && isValidId(leaderId)
+        && isValidLeadershipMember(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(leaderId)
+        && isValidLeadershipMember(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'roleEn', 'roleKin', 'email', 'imageUrl', 'bioEn', 'bioKin', 'displayOrder', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(leaderId);
+    }
+  }
+}

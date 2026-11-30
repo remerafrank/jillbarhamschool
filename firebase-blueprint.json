@@ -1,0 +1,479 @@
+{
+  "entities": {
+    "Announcement": {
+      "title": "Announcement",
+      "description": "School-wide announcements, urgent campus alerts, and community news items.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 140
+        },
+        "titleKin": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1200
+        },
+        "summaryKin": {
+          "type": "string",
+          "maxLength": 1200
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["urgent", "notice", "news"]
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Academics", "Community", "Admissions", "Administration"]
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "authorUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "summary",
+        "priority",
+        "category",
+        "active",
+        "authorUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CampusEvent": {
+      "title": "CampusEvent",
+      "description": "Upcoming academic, cultural, athletics, and community events at Jill Barham TSS.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 140
+        },
+        "titleKin": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "category": {
+          "type": "string",
+          "enum": ["academic", "arts", "athletics", "community"]
+        },
+        "eventDate": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "maxLength": 10
+        },
+        "timeLabel": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "accessibilityNotes": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "description": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1200
+        },
+        "featured": {
+          "type": "boolean"
+        },
+        "authorUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "category",
+        "eventDate",
+        "timeLabel",
+        "location",
+        "description",
+        "featured",
+        "authorUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Program": {
+      "title": "Program",
+      "description": "TVET academic trade or short course offered at Jill Barham TSS.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 24
+        },
+        "name": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "nameKin": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "division": {
+          "type": "string",
+          "enum": ["TVET Trades", "Short Courses"]
+        },
+        "levels": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1200
+        },
+        "summaryKin": {
+          "type": "string",
+          "maxLength": 1200
+        },
+        "outcomes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "facultyLead": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "ratioLabel": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "code",
+        "name",
+        "division",
+        "levels",
+        "summary",
+        "facultyLead",
+        "ratioLabel",
+        "updatedAt"
+      ]
+    },
+    "AdmissionApplication": {
+      "title": "AdmissionApplication",
+      "description": "Student admissions application submitted online with guardian and Rwanda administrative location details.",
+      "type": "object",
+      "properties": {
+        "studentName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "dateOfBirth": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "maxLength": 10
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160,
+          "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 32
+        },
+        "gender": {
+          "type": "string",
+          "enum": ["Male", "Female", "Other"]
+        },
+        "trade": {
+          "type": "string",
+          "enum": ["NIT", "TOR", "ACC", "FBO", "Short Course FBO"]
+        },
+        "level": {
+          "type": "string",
+          "enum": ["Level 3", "Level 4", "Level 5", "S4", "S5", "S6", "Short Course"]
+        },
+        "fatherName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "motherName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "district": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "sector": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "cell": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "village": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "statement": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "status": {
+          "type": "string",
+          "enum": ["submitted", "under_review", "interview_scheduled", "accepted", "waitlisted"]
+        },
+        "staffNote": {
+          "type": "string",
+          "maxLength": 800
+        },
+        "applicantUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "studentName",
+        "dateOfBirth",
+        "email",
+        "phone",
+        "gender",
+        "trade",
+        "level",
+        "fatherName",
+        "motherName",
+        "district",
+        "sector",
+        "cell",
+        "village",
+        "statement",
+        "status",
+        "staffNote",
+        "applicantUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "Contact and admissions inquiry messages submitted by prospective families and community members.",
+      "type": "object",
+      "properties": {
+        "senderName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160,
+          "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "topic": {
+          "type": "string",
+          "enum": ["admissions", "general", "financial_aid", "campus_tour"]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 2000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "in_progress", "resolved"]
+        },
+        "staffReplyNote": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "senderUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "senderName",
+        "email",
+        "phone",
+        "topic",
+        "message",
+        "status",
+        "staffReplyNote",
+        "senderUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Verified school staff and administrator records used for RBAC checks.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "staff"]
+        },
+        "addedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "displayName", "role", "addedAt"]
+    },
+    "LeadershipMember": {
+      "title": "LeadershipMember",
+      "description": "School leadership and administration directory profile managed by staff.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "roleEn": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "roleKin": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160,
+          "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "bioEn": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "bioKin": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "displayOrder": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["name", "roleEn", "email", "displayOrder", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Public school-wide announcements and urgent alerts managed by verified staff."
+    },
+    "/events/{eventId}": {
+      "schema": { "$ref": "#/entities/CampusEvent" },
+      "description": "Public campus events calendar entries managed by verified staff."
+    },
+    "/programs/{programId}": {
+      "schema": { "$ref": "#/entities/Program" },
+      "description": "Academic TVET trade and course catalog managed by verified staff."
+    },
+    "/leadership/{leaderId}": {
+      "schema": { "$ref": "#/entities/LeadershipMember" },
+      "description": "School leadership and administration directory displayed across the website."
+    },
+    "/admissions/{applicationId}": {
+      "schema": { "$ref": "#/entities/AdmissionApplication" },
+      "description": "Online admissions applications (validated public create, staff-only read/review)."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/Inquiry" },
+      "description": "Contact and admissions inquiry messages (validated public create, staff-only read/triage)."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Authorized school staff and administrator UIDs."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Jill Barham TSS",
+  "description": "Accessible bilingual school website, online admissions portal, campus alerts, and staff management dashboard for Jill Barham Technical Secondary School (Cyangugu, Rwanda).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
